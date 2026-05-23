@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>학식 메뉴 현황</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f7f5;
+      --white: #ffffff;
+      --text-main: #1a1a1a;
+      --text-sub: #999;
+      --accent: #2d6a4f;
+      --accent-light: #e8f5f0;
+      --warn: #e07b39;
+      --warn-light: #fff4ec;
+      --danger: #c0392b;
+      --danger-light: #fdf0ef;
+      --border: #ebebeb;
+      --radius-card: 28px;
+      --radius-btn: 50px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.07);
+      --shadow-lg: 0 8px 36px rgba(0,0,0,0.12);
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 28px 16px 80px;
+      color: var(--text-main);
+    }
+
+    /* HEADER */
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      letter-spacing: -0.5px;
+    }
+    header p { font-size: 0.83rem; color: var(--text-sub); margin-top: 5px; }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-block;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      padding: 5px 13px;
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      box-shadow: var(--shadow);
+    }
+    .pill.peak  { color: var(--warn);   border-color: #ffd9bb; background: var(--warn-light); }
+    .pill.quiet { color: var(--accent); border-color: #b7dfc8; background: var(--accent-light); }
+
+    /* SUMMARY BAR */
+    .summary-bar {
+      max-width: 480px;
+      margin: 0 auto 20px;
+      background: var(--white);
+      border-radius: 20px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+    }
+    .sum-item { text-align: center; }
+    .sum-val {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+    .sum-lbl { font-size: 0.67rem; color: var(--text-sub); margin-top: 3px; }
+    .sum-div  { width: 1px; height: 30px; background: var(--border); }
+
+    /* TABS */
+    .tab-bar {
+      max-width: 480px;
+      margin: 0 auto 18px;
+      display: flex;
+      background: var(--white);
+      border-radius: var(--radius-btn);
+      padding: 4px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-btn);
+      padding: 9px 0;
+      font-size: 0.77rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      color: var(--text-sub);
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+    }
+    .tab-btn.active { background: var(--text-main); color: var(--white); }
+
+    /* CARDS */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-card);
+      padding: 24px 22px 20px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
+      transition: transform 0.18s, box-shadow 0.18s;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.35s ease both;
+    }
+    .card:nth-child(2) { animation-delay:.07s; }
+    .card:nth-child(3) { animation-delay:.14s; }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(14px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+    .card.sold-out { background:#fafafa; border-color:#e0e0e0; }
+
+    .card-emoji {
+      position: absolute;
+      top: -6px; right: 16px;
+      font-size: 2.8rem;
+      opacity: 0.1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .menu-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.22rem;
+      line-height: 1.2;
+    }
+    .sold-out .menu-name { color: #bbb; }
+    .menu-sub { font-size: 0.72rem; color: var(--text-sub); margin-top: 3px; }
+
+    .badges-col { display:flex; flex-direction:column; gap:5px; align-items:flex-end; }
+    .status-badge {
+      padding: 4px 11px;
+      border-radius: var(--radius-btn);
+      font-size: 0.69rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-available { background:var(--accent-light); color:var(--accent); }
+    .badge-few       { background:var(--warn-light);   color:var(--warn); }
+    .badge-soldout   { background:var(--danger-light); color:var(--danger); }
+    .wait-badge {
+      padding: 3px 9px;
+      border-radius: var(--radius-btn);
+      font-size: 0.67rem;
+      background: #f0f0ee;
+      color: var(--text-sub);
+    }
+
+    /* Progress */
+    .progress-section { margin-bottom: 12px; }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .progress-track { background:#f0f0ee; border-radius:99px; height:9px; overflow:hidden; }
+    .progress-fill {
+      height:100%;
+      border-radius:99px;
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+    .fill-green  { background:linear-gradient(90deg,#52b788,#2d6a4f); }
+    .fill-orange { background:linear-gradient(90deg,#f4a261,#e07b39); }
+    .fill-red    { background:linear-gradient(90deg,#e57373,#c0392b); }
+
+    /* Count row */
+    .count-row { display:flex; gap:9px; margin-bottom:12px; }
+    .count-box {
+      flex:1;
+      background:var(--bg);
+      border-radius:14px;
+      padding:10px 8px 8px;
+      text-align:center;
+    }
+    .sold-out .count-box { background:#f4f4f4; }
+    .count-value {
+      font-family:'DM Serif Display',serif;
+      font-size:1.4rem;
+      line-height:1;
+    }
+    .sold-out .count-value { color:#ccc; }
+    .count-label { font-size:0.65rem; color:var(--text-sub); margin-top:3px; }
+    .remaining-value   { color:var(--accent); }
+    .remaining-few     { color:var(--warn); }
+    .remaining-soldout { color:var(--danger); }
+
+    /* Trend + popularity */
+    .meta-row {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-top:6px;
+    }
+    .trend-wrap { display:flex; align-items:center; gap:7px; flex:1; }
+    .trend-label { font-size:0.67rem; color:var(--text-sub); white-space:nowrap; }
+    .sparkline   { flex:1; height:26px; }
+    .pop-stars   { font-size:0.78rem; letter-spacing:1px; }
+
+    /* Sold-out overlay */
+    .soldout-overlay {
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      background:rgba(255,255,255,0.72);
+      border-radius:var(--radius-card);
+      pointer-events:none;
+      opacity:0;
+      transition:opacity 0.3s;
+    }
+    .card.sold-out .soldout-overlay { opacity:1; pointer-events:auto; }
+    .soldout-text {
+      font-family:'DM Serif Display',serif;
+      font-size:2rem;
+      color:var(--danger);
+      opacity:0.8;
+      transform:rotate(-8deg);
+      border:3px solid var(--danger);
+      padding:6px 22px;
+      border-radius:8px;
+    }
+
+    /* HISTORY */
+    .history-panel {
+      max-width:480px;
+      margin:0 auto;
+      display:none;
+      flex-direction:column;
+      gap:12px;
+    }
+    .history-panel.active { display:flex; }
+    .history-card {
+      background:var(--white);
+      border-radius:var(--radius-card);
+      padding:20px 22px;
+      box-shadow:var(--shadow);
+      border:1.5px solid var(--border);
+    }
+    .history-card h4 {
+      font-family:'DM Serif Display',serif;
+      font-size:1rem;
+      margin-bottom:12px;
+    }
+    .history-list { list-style:none; }
+    .history-list li {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:7px 0;
+      border-bottom:1px solid var(--border);
+      font-size:0.76rem;
+      color:var(--text-sub);
+      gap:6px;
+    }
+    .history-list li:last-child { border-bottom:none; }
+    .history-time { color:var(--text-main); font-weight:500; white-space:nowrap; }
+    .h-consumed { color:var(--danger); }
+    .h-restore  { color:var(--accent); }
+    .no-history { font-size:0.8rem; color:var(--text-sub); text-align:center; padding:24px 0; }
+
+    /* ADMIN */
+    .admin-panel {
+      max-width:480px;
+      margin:0 auto;
+      display:none;
+      flex-direction:column;
+      gap:14px;
+    }
+    .admin-panel.active { display:flex; }
+    .section-label {
+      font-size:0.71rem;
+      color:var(--text-sub);
+      letter-spacing:0.5px;
+      text-transform:uppercase;
+    }
+    .control-group, .total-group {
+      background:var(--white);
+      border-radius:var(--radius-card);
+      box-shadow:var(--shadow);
+      border:1.5px solid var(--border);
+      overflow:hidden;
+    }
+    .control-item, .total-item {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:14px 22px;
+      border-bottom:1px solid var(--border);
+    }
+    .control-item:last-child, .total-item:last-child { border-bottom:none; }
+    .control-name, .total-name { font-size:0.83rem; font-weight:500; }
+
+    .btn-group { display:flex; align-items:center; gap:9px; }
+    .btn {
+      width:33px; height:33px;
+      border-radius:50%;
+      border:1.5px solid var(--border);
+      background:var(--white);
+      font-size:1.1rem;
+      cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition:background 0.15s, transform 0.1s;
+      color:var(--text-main);
+    }
+    .btn:hover:not(:disabled) { background:var(--bg); transform:scale(1.1); }
+    .btn:disabled { opacity:0.25; cursor:not-allowed; }
+    .btn-consume { border-color:var(--danger); color:var(--danger); }
+    .btn-restore { border-color:var(--accent);  color:var(--accent); }
+    .ctrl-count {
+      font-family:'DM Serif Display',serif;
+      font-size:1.05rem;
+      min-width:26px;
+      text-align:center;
+    }
+
+    .total-input {
+      width:66px;
+      border:1.5px solid var(--border);
+      border-radius:10px;
+      padding:6px 10px;
+      font-size:0.84rem;
+      font-family:'Noto Sans KR',sans-serif;
+      text-align:center;
+      background:var(--bg);
+      color:var(--text-main);
+      outline:none;
+      transition:border-color 0.15s;
+    }
+    .total-input:focus { border-color:var(--accent); }
+
+    .admin-actions { display:flex; gap:9px; }
+    .action-btn {
+      flex:1;
+      background:var(--white);
+      border:1.5px solid var(--border);
+      border-radius:var(--radius-btn);
+      padding:11px 0;
+      font-size:0.77rem;
+      font-family:'Noto Sans KR',sans-serif;
+      cursor:pointer;
+      color:var(--text-sub);
+      transition:background 0.15s, color 0.15s;
+    }
+    .action-btn:hover { background:var(--bg); color:var(--text-main); }
+    .action-btn.danger { border-color:#f5c6c2; color:var(--danger); }
+    .action-btn.danger:hover { background:var(--danger-light); }
+
+    /* TOAST */
+    #toast {
+      position:fixed;
+      bottom:26px;
+      left:50%;
+      transform:translateX(-50%) translateY(70px);
+      background:var(--text-main);
+      color:var(--white);
+      border-radius:var(--radius-btn);
+      padding:10px 22px;
+      font-size:0.78rem;
+      box-shadow:var(--shadow-lg);
+      transition:transform 0.28s ease, opacity 0.28s;
+      opacity:0;
+      pointer-events:none;
+      z-index:999;
+      white-space:nowrap;
+    }
+    #toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+    footer { text-align:center; margin-top:40px; font-size:0.69rem; color:#ccc; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍱 학식 메뉴 현황</h1>
+  <p>식당 방문 전 잔여 수량을 확인하세요</p>
+  <div class="header-meta">
+    <span class="pill" id="dateBadge"></span>
+    <span class="pill" id="timeBadge"></span>
+    <span class="pill" id="peakBadge"></span>
+  </div>
+</header>
+
+<div class="summary-bar">
+  <div class="sum-item">
+    <div class="sum-val" id="sumAvail">-</div>
+    <div class="sum-lbl">이용 가능</div>
+  </div>
+  <div class="sum-div"></div>
+  <div class="sum-item">
+    <div class="sum-val" id="sumTotal">-</div>
+    <div class="sum-lbl">총 잔여 식수</div>
+  </div>
+  <div class="sum-div"></div>
+  <div class="sum-item">
+    <div class="sum-val" id="sumSold">-</div>
+    <div class="sum-lbl">품절 메뉴</div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('menu',this)">메뉴 현황</button>
+  <button class="tab-btn" onclick="switchTab('history',this)">변경 기록</button>
+  <button class="tab-btn" onclick="switchTab('admin',this)">관리자</button>
+</div>
+
+<div class="cards" id="cardsContainer"></div>
+
+<div class="history-panel" id="historyPanel">
+  <div class="history-card">
+    <h4>📋 수량 변경 기록</h4>
+    <ul class="history-list" id="historyList"></ul>
+  </div>
+</div>
+
+<div class="admin-panel" id="adminPanel">
+  <p class="section-label">수량 조절</p>
+  <div class="control-group" id="controlGroup"></div>
+  <p class="section-label">초기 수량 설정</p>
+  <div class="total-group" id="totalGroup"></div>
+  <div class="admin-actions">
+    <button class="action-btn" onclick="applyTotals()">수량 적용</button>
+    <button class="action-btn danger" onclick="resetAll()">전체 초기화</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<footer>학생 편의를 위한 학식 잔여 수량 안내 서비스</footer>
+
+<script>
+/* ── MENU META ── */
+const MENU_META = [
+  { id:'chef',  name:'CHEF TABLE', sub:'오늘의 셰프 특선', emoji:'👨‍🍳', popularity:4 },
+  { id:'hot',   name:'HOT POT',   sub:'뜨끈한 냄비 요리', emoji:'🍲', popularity:5 },
+  { id:'daily', name:'DAILY RICE',sub:'매일 든든한 한 끼', emoji:'🍚', popularity:3 },
+];
+const DEFAULT_TOTALS = { chef:50, hot:40, daily:60 };
+
+/* ── STATE ── */
+function freshState() {
+  const st = { menus:{}, history:[], totals:{...DEFAULT_TOTALS} };
+  MENU_META.forEach(m => st.menus[m.id] = { consumed:0, trend:[] });
+  return st;
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('cafe_v3');
+    const st = s ? JSON.parse(s) : freshState();
+    // migration guard
+    if (!st.totals) st.totals = {...DEFAULT_TOTALS};
+    if (!st.history) st.history = [];
+    MENU_META.forEach(m => {
+      if (!st.menus[m.id]) st.menus[m.id] = { consumed:0, trend:[] };
+      if (!st.menus[m.id].trend) st.menus[m.id].trend = [];
+      if (st.totals[m.id] == null) st.totals[m.id] = DEFAULT_TOTALS[m.id];
+    });
+    return st;
+  } catch { return freshState(); }
+}
+function save() { localStorage.setItem('cafe_v3', JSON.stringify(state)); }
+let state = loadState();
+
+/* ── HELPERS ── */
+function getStatus(rem, total) {
+  if (rem <= 0) return 'soldout';
+  if (rem / total <= 0.2) return 'few';
+  return 'available';
+}
+const BADGE_CLS  = { available:'badge-available', few:'badge-few', soldout:'badge-soldout' };
+const BADGE_TXT  = { available:'여유 있음', few:'잔여 적음', soldout:'품절' };
+const FILL_CLS   = { available:'fill-green', few:'fill-orange', soldout:'fill-red' };
+const REM_CLS    = { available:'remaining-value', few:'remaining-few', soldout:'remaining-soldout' };
+
+function hhmm(ts) {
+  const d = new Date(ts);
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+function stars(n) { return '★'.repeat(n) + '☆'.repeat(5-n); }
+
+/* ── WAIT ESTIMATE ── */
+function estimateWait(rem) {
+  if (rem <= 0) return '대기 없음';
+  const mins = Math.round(rem / 4);
+  if (mins <= 1) return '곧 소진 예상';
+  if (mins < 5)  return `약 ${mins}분 후 소진`;
+  return `약 ${mins}분 여유`;
+}
+
+/* ── SPARKLINE ── */
+function drawSparkline(canvas, trend) {
+  const w = canvas.width = canvas.offsetWidth || 120;
+  const h = canvas.height = 26;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+  if (trend.length < 2) {
+    ctx.strokeStyle = '#e0e0e0';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke();
+    return;
+  }
+  const max = Math.max(...trend, 1);
+  const pts = trend.map((v,i) => [
+    (i/(trend.length-1))*w,
+    h - (v/max)*(h-4) - 2
+  ]);
+  const grad = ctx.createLinearGradient(0,0,w,0);
+  grad.addColorStop(0,'#b7dfc8'); grad.addColorStop(1,'#2d6a4f');
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  pts.forEach(([x,y],i) => i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+  ctx.stroke();
+  const [lx,ly] = pts[pts.length-1];
+  ctx.fillStyle = '#2d6a4f';
+  ctx.beginPath(); ctx.arc(lx,ly,3,0,Math.PI*2); ctx.fill();
+}
+
+/* ── RENDER CARDS ── */
+function renderCards() {
+  const container = document.getElementById('cardsContainer');
+  container.innerHTML = '';
+  MENU_META.forEach(meta => {
+    const total    = state.totals[meta.id];
+    const consumed = state.menus[meta.id].consumed;
+    const rem      = Math.max(0, total - consumed);
+    const status   = getStatus(rem, total);
+    const pct      = Math.round((consumed/total)*100);
+    const trend    = state.menus[meta.id].trend;
+
+    const card = document.createElement('div');
+    card.className = 'card' + (status==='soldout' ? ' sold-out' : '');
+    card.innerHTML = `
+      <div class="card-emoji">${meta.emoji}</div>
+      <div class="card-top">
+        <div>
+          <div class="menu-name">${meta.name}</div>
+          <div class="menu-sub">${meta.sub}</div>
+        </div>
+        <div class="badges-col">
+          <span class="status-badge ${BADGE_CLS[status]}">${BADGE_TXT[status]}</span>
+          <span class="wait-badge">⏱ ${estimateWait(rem)}</span>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-labels"><span>소진량</span><span>${pct}%</span></div>
+        <div class="progress-track">
+          <div class="progress-fill ${FILL_CLS[status]}" style="width:${Math.min(pct,100)}%"></div>
+        </div>
+      </div>
+
+      <div class="count-row">
+        <div class="count-box">
+          <div class="count-value">${total}</div>
+          <div class="count-label">초기 수량</div>
+        </div>
+        <div class="count-box">
+          <div class="count-value">${consumed}</div>
+          <div class="count-label">소진</div>
+        </div>
+        <div class="count-box">
+          <div class="count-value ${REM_CLS[status]}">${rem}</div>
+          <div class="count-label">잔여</div>
+        </div>
+      </div>
+
+      <div class="meta-row">
+        <div class="trend-wrap">
+          <span class="trend-label">소진 추이</span>
+          <canvas class="sparkline" id="spark-${meta.id}"></canvas>
+        </div>
+        <span class="pop-stars" title="인기도 ${meta.popularity}/5">${stars(meta.popularity)}</span>
+      </div>
+
+      <div class="soldout-overlay"><div class="soldout-text">품절</div></div>
+    `;
+    container.appendChild(card);
+
+    requestAnimationFrame(() => {
+      const cv = document.getElementById('spark-'+meta.id);
+      if (cv) drawSparkline(cv, trend);
+    });
+  });
+
+  updateSummary();
+}
+
+/* ── SUMMARY ── */
+function updateSummary() {
+  let avail=0, totalRem=0, sold=0;
+  MENU_META.forEach(m => {
+    const rem = Math.max(0, state.totals[m.id] - state.menus[m.id].consumed);
+    if (rem<=0) sold++; else { avail++; totalRem += rem; }
+  });
+  document.getElementById('sumAvail').textContent = avail+'개';
+  document.getElementById('sumTotal').textContent = totalRem+'개';
+  document.getElementById('sumSold').textContent  = sold+'개';
+}
+
+/* ── CONTROLS ── */
+function renderControls() {
+  const g = document.getElementById('controlGroup');
+  g.innerHTML = '';
+  MENU_META.forEach(meta => {
+    const consumed = state.menus[meta.id].consumed;
+    const rem      = Math.max(0, state.totals[meta.id] - consumed);
+    const item = document.createElement('div');
+    item.className = 'control-item';
+    item.innerHTML = `
+      <span class="control-name">${meta.name}</span>
+      <div class="btn-group">
+        <button class="btn btn-restore" onclick="adjust('${meta.id}',-1)" ${consumed<=0?'disabled':''}>＋</button>
+        <span class="ctrl-count">${consumed}</span>
+        <button class="btn btn-consume" onclick="adjust('${meta.id}',1)"  ${rem<=0?'disabled':''}>－</button>
+      </div>`;
+    g.appendChild(item);
+  });
+}
+
+/* ── TOTAL INPUTS ── */
+function renderTotalInputs() {
+  const g = document.getElementById('totalGroup');
+  g.innerHTML = '';
+  MENU_META.forEach(meta => {
+    const item = document.createElement('div');
+    item.className = 'total-item';
+    item.innerHTML = `
+      <span class="total-name">${meta.name}</span>
+      <input class="total-input" id="total-${meta.id}" type="number" min="1" max="999"
+             value="${state.totals[meta.id]}" />`;
+    g.appendChild(item);
+  });
+}
+
+/* ── ADJUST ── */
+function adjust(id, delta) {
+  const total = state.totals[id];
+  const prev  = state.menus[id].consumed;
+  const next  = Math.max(0, Math.min(total, prev+delta));
+  if (next===prev) return;
+
+  state.menus[id].consumed = next;
+
+  // trend (snapshot remaining)
+  const trend = state.menus[id].trend;
+  trend.push(total - next);
+  if (trend.length > 20) trend.shift();
+
+  // history log
+  state.history.unshift({
+    ts: Date.now(),
+    menu: id,
+    action: delta>0 ? 'consumed' : 'restored',
+    value: Math.abs(delta),
+    remaining: total - next,
+  });
+  if (state.history.length > 100) state.history.pop();
+
+  save();
+  renderCards();
+  renderControls();
+  renderHistory();
+  const name = MENU_META.find(m=>m.id===id).name;
+  showToast(delta>0 ? `${name} 소진 (-${Math.abs(delta)})` : `${name} 복구 (+${Math.abs(delta)})`);
+}
+
+/* ── APPLY TOTALS ── */
+function applyTotals() {
+  MENU_META.forEach(m => {
+    const v = parseInt(document.getElementById('total-'+m.id).value, 10);
+    if (!isNaN(v) && v>=1) {
+      state.totals[m.id] = v;
+      if (state.menus[m.id].consumed > v) state.menus[m.id].consumed = v;
+    }
+  });
+  save(); renderCards(); renderControls();
+  showToast('초기 수량 업데이트 완료');
+}
+
+/* ── RESET ── */
+function resetAll() {
+  if (!confirm('오늘 데이터를 전체 초기화할까요?')) return;
+  MENU_META.forEach(m => { state.menus[m.id] = { consumed:0, trend:[] }; });
+  state.history = [];
+  save(); renderCards(); renderControls(); renderTotalInputs(); renderHistory();
+  showToast('전체 초기화 완료');
+}
+
+/* ── HISTORY ── */
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  list.innerHTML = '';
+  if (!state.history.length) {
+    list.innerHTML = '<li class="no-history">변경 기록이 없습니다</li>';
+    return;
+  }
+  state.history.slice(0,40).forEach(e => {
+    const meta = MENU_META.find(m=>m.id===e.menu);
+    const li   = document.createElement('li');
+    const cls  = e.action==='consumed' ? 'h-consumed' : 'h-restore';
+    const icon = e.action==='consumed' ? '▼' : '▲';
+    li.innerHTML = `
+      <span class="history-time">${hhmm(e.ts)}</span>
+      <span style="flex:1;padding:0 4px">${meta?.name||e.menu}</span>
+      <span class="${cls}">${icon} ${e.action==='consumed'?'소진':'복구'} ${e.value}개</span>
+      <span>잔여 ${e.remaining}개</span>`;
+    list.appendChild(li);
+  });
+}
+
+/* ── TABS ── */
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('cardsContainer').style.display = tab==='menu' ? '' : 'none';
+  document.getElementById('historyPanel').classList.toggle('active', tab==='history');
+  document.getElementById('adminPanel').classList.toggle('active',   tab==='admin');
+}
+
+/* ── CLOCK + PEAK ── */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('timeBadge').textContent =
+    now.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const mins = now.getHours()*60 + now.getMinutes();
+  const peak = mins >= 11*60+30 && mins <= 13*60+30;
+  const pb = document.getElementById('peakBadge');
+  pb.textContent = peak ? '🔴 혼잡 시간대' : '🟢 여유 시간대';
+  pb.className   = 'pill ' + (peak ? 'peak' : 'quiet');
+}
+
+/* ── DATE ── */
+document.getElementById('dateBadge').textContent =
+  new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+
+/* ── TOAST ── */
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2300);
+}
+
+/* ── INIT ── */
+updateClock();
+setInterval(updateClock, 1000);
+renderCards();
+renderControls();
+renderTotalInputs();
+renderHistory();
+</script>
+</body>
+</html>
